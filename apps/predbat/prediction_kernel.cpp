@@ -95,8 +95,8 @@
 // Parity 24: the car cancel branch's parity 22 merged with main's parity 23.
 // Parity 25: a Powerwall hold in the 81-96% band charges its grid top-up losses to metric_keep (#6423).
 // Parity 26: curtailment on a negative export price (#3986) - the export limit is 0 in a step with a negative export
-// rate, PV is off there in solar_production_off, and in curtail_excess_and_negative_buy PV is off while a charge window
-// charges the battery at a negative import rate.
+// rate, PV is off there in solar_production_off, and in curtail_excess_and_negative_buy PV is off in a charge window
+// (charging or holding) at a negative import rate.
 #define PK_PARITY_REVISION 26
 #define PK_MAX_CARS 8
 #define PK_CANCEL_MAX_SLOTS 64 // Must equal car_cancel.py CAR_CANCEL_MAX_SLOTS (it sizes PkContext's cancel arrays), so a change to either needs an ABI bump - the cancelled set is a 64-bit mask
@@ -1218,7 +1218,7 @@ static int32_t pk_run_one(const ContextStore *store, const PkScenario *s, PkResu
         // negative import rate for curtail_excess_and_negative_buy - prediction.py where pv_now is read (#3986)
         if (export_curtailed && curtail_mode == PK_CURTAIL_MODE_SOLAR_OFF) {
             pv_now = 0;
-        } else if (curtail_mode == PK_CURTAIL_MODE_EXCESS_NEGATIVE_BUY && import_rate < 0 && charge_window_active && soc < charge_limit_n) {
+        } else if (curtail_mode == PK_CURTAIL_MODE_EXCESS_NEGATIVE_BUY && import_rate < 0 && charge_window_active) {
             pv_now = 0;
         }
         double load_yesterday = load_step[k];

@@ -986,10 +986,10 @@ class Prediction(PredictionBatch):
             # Model PV as fully off during curtailed slots for inverters that can only disable generation (issue #3986)
             if export_curtailed and curtail_mode == CURTAIL_MODE_SOLAR_OFF:
                 pv_now = 0
-            # On a negative import rate while a charge window is charging the battery from the grid, PV off means the
-            # house and battery import more at a rate that pays. Only while grid charging: otherwise the PV keeps
-            # filling the battery. Whether it charges is judged as the charge branch below does (soc below the limit).
-            elif curtail_mode == CURTAIL_MODE_EXCESS_NEGATIVE_BUY and import_rate < 0 and charge_window_active and soc < charge_limit_n:
+            # On a negative import rate during a charge window (charging from the grid, or holding/freezing the battery
+            # once it reaches its limit), PV off means the house and battery import more at a rate that pays.
+            # Outside a charge window the PV stays on and keeps filling the battery.
+            elif curtail_mode == CURTAIL_MODE_EXCESS_NEGATIVE_BUY and import_rate < 0 and charge_window_active:
                 pv_now = 0
             load_yesterday = load_minutes_step_flat[minute]
 

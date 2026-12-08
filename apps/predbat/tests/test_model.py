@@ -1093,14 +1093,16 @@ def run_model_tests(my_predbat, prediction_kernel=False):
         curtail_on_negative_export_price="curtail_excess_and_negative_buy",
         assert_clipped=24 * 2,
     )
-    # ...and once the battery reaches the charge limit it is no longer charging, so PV comes back for the house load
+    # ...and once the battery reaches the charge limit the window holds it there: PV stays off, so the house load
+    # is imported at the negative rate too (10 kWh charge + 24 kWh load) and the battery is not topped up from PV
     failed |= simple_scenario(
         "curtail_negative_buy_charge_limit_reached",
         my_predbat,
         1,
         3,
-        assert_final_metric=negative_import_rate * (10 + 10),
+        assert_final_metric=negative_import_rate * (10 + 24),
         assert_final_soc=10,
+        assert_clipped=0,
         with_battery=True,
         charge=10,
         curtail_on_negative_export_price="curtail_excess_and_negative_buy",
