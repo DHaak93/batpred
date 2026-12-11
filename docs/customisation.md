@@ -314,6 +314,23 @@ It does not plan a forced export on that chance alone: an export must also pay i
 If `pv_metric10_weight` and `pv_metric90_weight` together exceed 1.0 they are scaled back proportionally so the central scenario is never given a negative weighting.
 If your system clips on bright days, read [Systems that clip](#systems-that-clip) before raising this weight.
 
+**input_number.predbat_metric_price_high_weight** and **input_number.predbat_metric_price_low_weight** (_expert mode_) are weightings, expressed as
+fractions between 0.0 and 1.0, given to a high price scenario and a low price scenario. They only matter when your rate sensor gives a forecast band
+(`low` / `high` keys next to each price, about a P10 and a P90 price - see [Price forecast bands](energy-rates.md#price-forecast-bands-low--high)).
+In the high scenario import and export are both at their high band, and in the low scenario both are at their low band, because on wholesale-linked tariffs
+the two prices move together. Where only one side has a band the other stays at its nominal price.
+Both default to **0**, which leaves the plan exactly as it would be without these settings.
+The metric is blended as:
+
+```text
+metric = (1 - w10 - w90 - wph - wpl) * nominal + w10 * pv10 + w90 * pv90 + wph * price_high + wpl * price_low
+```
+
+If the four weights together exceed 1.0 they are all scaled back proportionally, so the central scenario is never given a negative weighting.
+
+_Note:_ the price scenarios are not yet simulated in this version; the high and low terms are fed with the nominal cost for now, so a non-zero weight
+only has an effect through the scaling back above.
+
 **switch.predbat_metric_pv_calibration_enable** When turned On (the default), Predbat will use your historical solar generation data to calibrate your PV production estimates on a slot duration (default 30 minute) basis.<BR>
 This can be useful to adjust for your systems real performance.<BR>
 Predbat keeps up to 28 days of evidence - each half hour's forecast and actual generation - in its cache, adding the latest days once a day, and calibrates from it:

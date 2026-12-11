@@ -19,6 +19,7 @@ dictionaries for use by the prediction engine.
 """
 
 from datetime import datetime, timedelta, timezone
+from rate_band import apply_rate_band, METRIC_PRICE_HIGH_WEIGHT, METRIC_PRICE_LOW_WEIGHT
 from utils import (
     average_temperature_minutes,
     battery_temperature_entities,
@@ -1592,6 +1593,9 @@ class Fetch:
         prev_axle_sessions = self.axle_sessions.copy()
 
         import_rates = {}
+        # The low/high price band the rate slots carry, if any (see rate_band.py)
+        import_band = {"band": None}
+        export_band = {"band": None}
         self.rate_import_replicated = {}
         self.rate_import_saving_minutes = set()
         self.rate_import_pre_saving = {}
@@ -1747,7 +1751,7 @@ class Fetch:
         elif "metric_octopus_import" in self.args:
             # Octopus import rates
             entity_id = self.get_arg("metric_octopus_import", None, indirect=False)
-            import_rates = self.fetch_octopus_rates(entity_id, adjust_key="is_intelligent_adjusted")
+            import_rates = self.fetch_octopus_rates(entity_id, adjust_key="is_intelligent_adjusted", band_out=import_band)
             if not import_rates:
                 self.log("Error: metric_octopus_import is not set correctly in apps.yaml, or no energy rates can be read")
                 self.record_status(message="Error: metric_octopus_import not set correctly in apps.yaml, or no energy rates can be read", had_errors=True)
@@ -1837,7 +1841,7 @@ class Fetch:
         elif "metric_octopus_export" in self.args:
             # Octopus export rates
             entity_id = self.get_arg("metric_octopus_export", None, indirect=False)
-            export_rates = self.fetch_octopus_rates(entity_id)
+            export_rates = self.fetch_octopus_rates(entity_id, band_out=export_band)
             if not export_rates:
                 self.log("Warning: metric_octopus_export is not set correctly in apps.yaml, or no energy rates can be read")
                 self.record_status(message="Error: metric_octopus_export not set correctly in apps.yaml, or no energy rates can be read", had_errors=True)
@@ -1968,6 +1972,13 @@ class Fetch:
             self.log("Warning: No export rate data provided")
             self.record_status(message="Error: No export rate data provided", had_errors=True)
         self.rate_export = export_rates
+        # The high and low price scenarios: the final rates moved by the slots' band where they still hold the fetched price
+        self.rate_import_low, self.rate_import_high = apply_rate_band(self.rate_import, import_band["band"])
+        self.rate_export_low, self.rate_export_high = apply_rate_band(self.rate_export, export_band["band"])
+        self.rate_band_import = import_band["band"] is not None
+        self.rate_band_export = export_band["band"] is not None
+        if save and (self.rate_band_import or self.rate_band_export):
+            self.log("Price band found in the rate slots for {}".format(" and ".join(name for name, found in (("import", self.rate_band_import), ("export", self.rate_band_export)) if found)))
         # Not for the tariff comparison, which fetches with save off and would log every tariff it tries
         if save:
             self.log_replay_rates()
@@ -5209,6 +5220,8 @@ class Fetch:
         self.pv_metric10_weight = self.get_arg("pv_metric10_weight")
         self.calculate_pv90_plan = self.get_arg("calculate_pv90_plan")
         self.pv_metric90_weight = self.get_arg("pv_metric90_weight")
+        self.metric_price_high_weight = self.get_arg(METRIC_PRICE_HIGH_WEIGHT)
+        self.metric_price_low_weight = self.get_arg(METRIC_PRICE_LOW_WEIGHT)
         self.load_scaling = self.get_arg("load_scaling")
         self.load_scaling10 = self.get_arg("load_scaling10")
         self.load_scaling90 = self.get_arg("load_scaling90")

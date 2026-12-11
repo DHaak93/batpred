@@ -20,6 +20,7 @@ and calculation options.
 
 from predbat import THIS_VERSION
 from const import OPTIONS_TIME, PREDBAT_MODE_OPTIONS, PREDBAT_MODE_CONTROL_CHARGEDISCHARGE
+from rate_band import METRIC_PRICE_HIGH_WEIGHT, METRIC_PRICE_LOW_WEIGHT
 
 # Predbat update options
 PREDBAT_UPDATE_OPTIONS = [f"{THIS_VERSION} Loading..."]
@@ -144,6 +145,32 @@ CONFIG_ITEMS = [
         "unit": "*",
         "icon": "mdi:multiplication",
         "default": 0.15,
+        "enable": "expert_mode",
+    },
+    {
+        "name": METRIC_PRICE_HIGH_WEIGHT,
+        "friendly_name": "Metric Price High Weight",
+        "description": "Controls how much influence the high price scenario has on planning, where the rate sensor gives a low/high price band (roughly P10/P90) next to each price; 0 turns it off.",
+        "type": "input_number",
+        "min": 0,
+        "max": 1.0,
+        "step": 0.01,
+        "unit": "*",
+        "icon": "mdi:multiplication",
+        "default": 0.0,
+        "enable": "expert_mode",
+    },
+    {
+        "name": METRIC_PRICE_LOW_WEIGHT,
+        "friendly_name": "Metric Price Low Weight",
+        "description": "Controls how much influence the low price scenario has on planning, where the rate sensor gives a low/high price band (roughly P10/P90) next to each price; 0 turns it off.",
+        "type": "input_number",
+        "min": 0,
+        "max": 1.0,
+        "step": 0.01,
+        "unit": "*",
+        "icon": "mdi:multiplication",
+        "default": 0.0,
         "enable": "expert_mode",
     },
     {

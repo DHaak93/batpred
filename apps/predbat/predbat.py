@@ -480,6 +480,8 @@ class PredBat(hass.Hass, Octopus, Energidataservice, Stromligning, Fetch, Plan, 
         self.metric_battery_value_export_scaling = 0.8
         self.calculate_pv90_plan = False
         self.pv_metric90_weight = 0.15
+        self.metric_price_high_weight = 0.0
+        self.metric_price_low_weight = 0.0
         # DC array size in kWp, capping the p90 cloud model's extrapolation. Auto-detected from the
         # forecast provider (see resolve_pv_array_kwp); 0 leaves the cap inert.
         self.pv_array_kwp = 0.0
@@ -782,6 +784,13 @@ class PredBat(hass.Hass, Octopus, Energidataservice, Stromligning, Fetch, Plan, 
         self.rate_import_pre_saving = {}
         self.rate_export = {}
         self.rate_export_replicated = {}
+        # High and low price scenario rates (rate_band.py); the nominal rates when the slots carry no band
+        self.rate_import_low = {}
+        self.rate_import_high = {}
+        self.rate_export_low = {}
+        self.rate_export_high = {}
+        self.rate_band_import = False
+        self.rate_band_export = False
         self.rate_export_saving_minutes = set()
         self.rate_export_pre_saving = {}
         self.rate_slots = []

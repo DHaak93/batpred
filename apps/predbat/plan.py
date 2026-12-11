@@ -71,6 +71,7 @@ import time
 from math import ceil
 from car_cancel import build_car_cancel_table, cancellable_slots, cancelled_mask, cancelled_windows
 from clip_exposure import CLIP_SCENARIOS, clip_charge_rate, clip_exposure
+from rate_band import blend_scenario_weights
 
 # How many windows the post-settle plan pass revisits when calculate_second_pass is off. The near-term
 # windows are the ones about to be executed, so a small budget keeps the common path cheap; raising it
@@ -3136,12 +3137,40 @@ class Plan:
         rate_export_min = export_min * self.inverter_loss * self.battery_loss_discharge - self.metric_battery_cycle - rate_min
         return max(rate_min, 1.0, rate_export_min)
 
-    def compute_metric(self, end_record, soc, soc10, cost, cost10, final_iboost, final_iboost10, battery_cycle, metric_keep, final_carbon_g, import_kwh_battery, import_kwh_house, export_kwh, soc90=None, cost90=None, final_iboost90=0.0):
+    def compute_metric(
+        self,
+        end_record,
+        soc,
+        soc10,
+        cost,
+        cost10,
+        final_iboost,
+        final_iboost10,
+        battery_cycle,
+        metric_keep,
+        final_carbon_g,
+        import_kwh_battery,
+        import_kwh_house,
+        export_kwh,
+        soc90=None,
+        cost90=None,
+        final_iboost90=0.0,
+        soc_price_high=None,
+        cost_price_high=None,
+        final_iboost_price_high=0.0,
+        soc_price_low=None,
+        cost_price_low=None,
+        final_iboost_price_low=0.0,
+    ):
         """
-        Compute the metric by blending the nominal, PV10 and PV90 scenarios
+        Compute the metric by blending the nominal, PV10, PV90 and high/low price scenarios
 
         cost90 is the switch for the PV90 term - when it is None the scenario was not simulated and
         its weight collapses into the nominal weight.
+
+        cost_price_high / cost_price_low are the plan's cost under the high and low price scenarios
+        (rate_band.py). Until those scenarios are simulated they are None and the nominal metric
+        stands in for them, so their weights still take part in the normalisation below.
         """
         # Store simulated mid value
         metric = cost
@@ -3164,11 +3193,25 @@ class Plan:
         # PV90 a gradient at all - PV90 is nearly always cheaper than nominal.
         weight10 = self.pv_metric10_weight
         weight90 = self.pv_metric90_weight if metric90 is not None else 0.0
-        weight_total = weight10 + weight90
-        if weight_total > 1.0:
-            weight10 = weight10 / weight_total
-            weight90 = weight90 / weight_total
-        metric = (1.0 - weight10 - weight90) * metric + weight10 * metric10 + weight90 * (metric90 if metric90 is not None else 0.0)
+        weight_price_high = self.metric_price_high_weight
+        weight_price_low = self.metric_price_low_weight
+        if weight_price_high or weight_price_low:
+            # The high/low price scenarios, fed with the nominal values until they are simulated
+            metric_price_high = metric
+            metric_price_low = metric
+            if cost_price_high is not None:
+                metric_price_high = cost_price_high - ((soc_price_high or 0) * self.metric_battery_value_scaling + final_iboost_price_high * self.iboost_value_scaling) * value_rate
+            if cost_price_low is not None:
+                metric_price_low = cost_price_low - ((soc_price_low or 0) * self.metric_battery_value_scaling + final_iboost_price_low * self.iboost_value_scaling) * value_rate
+            weight10, weight90, weight_price_high, weight_price_low = blend_scenario_weights(weight10, weight90, weight_price_high, weight_price_low)
+            metric = (1.0 - weight10 - weight90 - weight_price_high - weight_price_low) * metric + weight10 * metric10 + weight90 * (metric90 if metric90 is not None else 0.0) + weight_price_high * metric_price_high + weight_price_low * metric_price_low
+        else:
+            # No price scenarios: exactly the PV-only blend
+            weight_total = weight10 + weight90
+            if weight_total > 1.0:
+                weight10 = weight10 / weight_total
+                weight90 = weight90 / weight_total
+            metric = (1.0 - weight10 - weight90) * metric + weight10 * metric10 + weight90 * (metric90 if metric90 is not None else 0.0)
 
         # Carbon metric
         if self.carbon_enable:

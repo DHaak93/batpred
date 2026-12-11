@@ -62,6 +62,7 @@ from utils import (
     migrate_octopus_url,
 )
 from component_base import ComponentBase, new_http_session
+from rate_band import fetch_rate_band
 from billing import BillingReader, billing_slot_key, saving_session_rate
 from mock_base import MockBase as SharedMockBase
 import aiohttp
@@ -6047,13 +6048,15 @@ class Octopus:
         self.dynamic_load_car_stripped = stripped
         return rates
 
-    def fetch_octopus_rates(self, entity_id, adjust_key=None):
+    def fetch_octopus_rates(self, entity_id, adjust_key=None, band_out=None):
         """
         Fetch the Octopus rates from the sensor
 
         :param entity_id: The entity_id of the sensor
         :param adjust_key: The key use to find Octopus Intelligent adjusted rates. self.io_adjusted is only
             replaced when this is given, so a fetch without it (export, gas) keeps the import's markers
+        :param band_out: optional dict; its "band" is set to the slots' low/high price band from
+            fetch_rate_band(), or None when no slot carries one
         """
         data_all = []
         rate_data = {}
@@ -6119,6 +6122,8 @@ class Octopus:
                 from_key = "from"
                 to_key = "till"
             rate_data, io_adjusted = minute_data(data_all, self.forecast_days + 1, self.midnight_utc, rate_key, from_key, backwards=False, to_key=to_key, adjust_key=adjust_key, scale=scale)
+            if band_out is not None:
+                band_out["band"] = fetch_rate_band(data_all, rate_data, self.forecast_days + 1, self.midnight_utc, rate_key, from_key, to_key, scale)
             # A fetch without adjust_key has no markers to give, so it must not wipe the ones an earlier
             # import fetch found (#5286)
             if adjust_key:

@@ -446,6 +446,31 @@ Because integrations format their attribute data differently, a template sensor 
   metric_octopus_export: 'sensor.current_sell_electricity_price_raw'
 ```
 
+### Price forecast bands (low / high)
+
+When the prices are a forecast rather than a published tariff, each `raw_today` / `raw_tomorrow` slot may also carry optional `low` and `high`
+keys next to `value`, in the same units as `value`:
+
+```yaml
+raw_today:
+  - start: "2026-12-11T19:30:00+11:00"
+    end:   "2026-12-11T20:00:00+11:00"
+    value: 0.38278
+    low:   0.34377
+    high:  0.48688
+```
+
+`low` and `high` should be a central band of about 80% around the forecast, roughly a P10 and a P90 price, in the same way as the Solcast PV10 and PV90
+forecasts. Keeping to that definition makes different sources comparable, so the price scenario weights mean the same whichever sensor supplies the band.
+
+- A sensor without `low` / `high` behaves exactly as before.
+- A slot may carry only one of the two keys; the missing side stays at `value`.
+- Predbat builds a high and a low price scenario for import and for export from the band. A minute with no band, a minute filled in beyond the
+  end of the forecast, and a minute whose price was changed by a saving session or a rate override keep their nominal price in both scenarios.
+- The keys are not tied to any one supplier: any sensor in this layout can supply a band, for both `metric_octopus_import` and `metric_octopus_export`.
+
+The weights given to the two scenarios are `metric_price_high_weight` and `metric_price_low_weight`, see [Customisation](customisation.md#scaling-and-weight-options).
+
 ### Czech Republic example
 
 Czech republic has moved to 15 minute spot pricing.
