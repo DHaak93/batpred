@@ -9,8 +9,9 @@
 """Price forecast bands (low/high) read from rate slots.
 
 A rate slot such as a ``raw_today`` / ``raw_tomorrow`` entry may carry optional ``low`` and
-``high`` keys next to its price, in the same units as the price. They are a central band of
-roughly 80% around the forecast - about a P10 and a P90 price, matching PV10/PV90.
+``high`` keys next to its price, in the same units as the price. They are the provider's own
+low and high forecast for the slot. Providers don't publish the band's coverage and Predbat
+cannot check it, so no percentile is assumed and the scenario weights are relative to the band.
 
 Every slot key and setting name this feature uses is defined here, so it can be renamed in
 one place.

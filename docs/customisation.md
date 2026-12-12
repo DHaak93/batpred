@@ -316,7 +316,7 @@ If your system clips on bright days, read [Systems that clip](#systems-that-clip
 
 **input_number.predbat_metric_price_high_weight** and **input_number.predbat_metric_price_low_weight** (_expert mode_) are weightings, expressed as
 fractions between 0.0 and 1.0, given to a high price scenario and a low price scenario. They only matter when your rate sensor gives a forecast band
-(`low` / `high` keys next to each price, about a P10 and a P90 price - see [Price forecast bands](energy-rates.md#price-forecast-bands-low--high)).
+(`low` / `high` keys next to each price, the provider's own low and high forecast - see [Price forecast bands](energy-rates.md#price-forecast-bands-low--high)).
 In the high scenario import and export are both at their high band, and in the low scenario both are at their low band, because on wholesale-linked tariffs
 the two prices move together. Where only one side has a band the other stays at its nominal price.
 Both default to **0**, which leaves the plan exactly as it would be without these settings.

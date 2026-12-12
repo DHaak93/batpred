@@ -150,7 +150,7 @@ CONFIG_ITEMS = [
     {
         "name": METRIC_PRICE_HIGH_WEIGHT,
         "friendly_name": "Metric Price High Weight",
-        "description": "Controls how much influence the high price scenario has on planning, where the rate sensor gives a low/high price band (roughly P10/P90) next to each price; 0 turns it off.",
+        "description": "Controls how much influence the high price scenario has on planning, where the rate sensor gives the provider's own low/high price forecast next to each price. The weight is relative to that provider's band; 0 turns it off.",
         "type": "input_number",
         "min": 0,
         "max": 1.0,
@@ -163,7 +163,7 @@ CONFIG_ITEMS = [
     {
         "name": METRIC_PRICE_LOW_WEIGHT,
         "friendly_name": "Metric Price Low Weight",
-        "description": "Controls how much influence the low price scenario has on planning, where the rate sensor gives a low/high price band (roughly P10/P90) next to each price; 0 turns it off.",
+        "description": "Controls how much influence the low price scenario has on planning, where the rate sensor gives the provider's own low/high price forecast next to each price. The weight is relative to that provider's band; 0 turns it off.",
         "type": "input_number",
         "min": 0,
         "max": 1.0,

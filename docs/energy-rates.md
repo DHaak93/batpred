@@ -460,8 +460,10 @@ raw_today:
     high:  0.48688
 ```
 
-`low` and `high` should be a central band of about 80% around the forecast, roughly a P10 and a P90 price, in the same way as the Solcast PV10 and PV90
-forecasts. Keeping to that definition makes different sources comparable, so the price scenario weights mean the same whichever sensor supplies the band.
+`low` and `high` are the provider's own low and high forecast for the slot, for example Amber's `advanced_price_low` / `advanced_price_high` or
+AgilePredict's `agile_low` / `agile_high`. Providers don't publish how much of the outcome their band covers, and Predbat cannot check it, so the
+band is not assumed to be any particular percentile. The price scenario weights are therefore relative: they say how much the plan should lean
+towards the provider's high or low forecast, and the right value depends on how wide that provider's band is.
 
 - A sensor without `low` / `high` behaves exactly as before.
 - A slot may carry only one of the two keys; the missing side stays at `value`.

@@ -97,7 +97,7 @@ def test_price_band_keys_and_config(my_predbat):
         failed = _check(failed, item.get("default") == 0.0, "{} should default to 0, got {}".format(name, item.get("default")))
         failed = _check(failed, item.get("type") == "input_number" and item.get("min") == 0 and item.get("max") == 1.0, "{} should be an input_number from 0 to 1".format(name))
         failed = _check(failed, item.get("enable") == "expert_mode", "{} should be expert mode only".format(name))
-        failed = _check(failed, "P10/P90" in item.get("description", ""), "{} description should say the band is roughly P10/P90".format(name))
+        failed = _check(failed, "provider's own low/high" in item.get("description", ""), "{} description should say the band is the provider's own low/high forecast".format(name))
     # The runtime attributes are read from the settings
     failed = _check(failed, my_predbat.metric_price_high_weight == 0 and my_predbat.metric_price_low_weight == 0, "weights should be 0 by default, got {} / {}".format(my_predbat.metric_price_high_weight, my_predbat.metric_price_low_weight))
     # Expert-mode settings are only read with expert mode on
