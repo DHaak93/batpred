@@ -4033,6 +4033,7 @@ def givenergy_model_is_hybrid(model):
         return True
     return None
 
+
 def curtail_mode_of(value):
     """
     The curtailment mode (CURTAIL_MODE_*) for a curtail_on_negative_export_price setting, and whether the value was

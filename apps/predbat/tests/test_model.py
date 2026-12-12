@@ -1013,9 +1013,7 @@ def run_model_tests(my_predbat, prediction_kernel=False):
     failed |= simple_scenario("curtail_true_negative", my_predbat, 0, 3, assert_final_metric=0, assert_final_soc=24, with_battery=True, curtail_on_negative_export_price=True, assert_clipped=24 * 2)
     # curtail_excess with a house load and a battery that fills after 10 hours: PV keeps covering the house, so nothing
     # is imported and nothing exported - curtailing never turns into importing at a positive rate
-    failed |= simple_scenario(
-        "curtail_excess_full_battery_load", my_predbat, 1, 3, assert_final_metric=0, assert_final_soc=10, with_battery=True, battery_size=10, curtail_on_negative_export_price="curtail_excess", assert_clipped=24 * 2 - 10
-    )
+    failed |= simple_scenario("curtail_excess_full_battery_load", my_predbat, 1, 3, assert_final_metric=0, assert_final_soc=10, with_battery=True, battery_size=10, curtail_on_negative_export_price="curtail_excess", assert_clipped=24 * 2 - 10)
     # Hybrid inverter with PV above its AC limit: PV over the 1 kW inverter limit still charges the battery on the DC side
     # (2 kW), and only the AC part that would have been exported is curtailed
     failed |= simple_scenario(
@@ -1047,17 +1045,13 @@ def run_model_tests(my_predbat, prediction_kernel=False):
         curtail_on_negative_export_price="curtail_excess",
     )
     # curtail_excess_and_negative_buy with a positive import rate behaves as curtail_excess
-    failed |= simple_scenario(
-        "curtail_negative_buy_positive_import", my_predbat, 0, 3, assert_final_metric=0, assert_final_soc=24, with_battery=True, curtail_on_negative_export_price="curtail_excess_and_negative_buy", assert_clipped=24 * 2
-    )
+    failed |= simple_scenario("curtail_negative_buy_positive_import", my_predbat, 0, 3, assert_final_metric=0, assert_final_soc=24, with_battery=True, curtail_on_negative_export_price="curtail_excess_and_negative_buy", assert_clipped=24 * 2)
 
     # Both rates negative (Amber at midday): import pays
     negative_import_rate = -10.0
     reset_rates(my_predbat, negative_import_rate, -export_rate)
     # curtail_excess while grid charging: the charge is covered by PV, so nothing is imported
-    failed |= simple_scenario(
-        "curtail_excess_negative_buy_charging", my_predbat, 0, 3, assert_final_metric=0, assert_final_soc=24, with_battery=True, charge=100, curtail_on_negative_export_price="curtail_excess", assert_clipped=24 * 2
-    )
+    failed |= simple_scenario("curtail_excess_negative_buy_charging", my_predbat, 0, 3, assert_final_metric=0, assert_final_soc=24, with_battery=True, charge=100, curtail_on_negative_export_price="curtail_excess", assert_clipped=24 * 2)
     # curtail_excess_and_negative_buy while grid charging: PV is off, so the 1 kW charge is imported at the negative rate
     failed |= simple_scenario(
         "curtail_negative_buy_charging",
