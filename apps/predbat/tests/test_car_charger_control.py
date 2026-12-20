@@ -55,6 +55,7 @@ class FakeBase:
         self.set_read_only = False
         self.set_read_only_axle = False
         self.grid_down = False
+        self.off_grid = False
         self.num_cars = 1
         # car_n -> True while that car's Octopus Smart Control switch is off
         self.smart_control_off = {}
@@ -244,11 +245,11 @@ def test_grid_down_stops_and_resumes():
     component = FakeComponent([FakeCharger("a")])
     _plan(component, 0, [("06-01 01:00:00", "06-01 02:00:00")])
     run_async(component.charger_control_tick(_now()))
-    component.base.grid_down = True
+    component.base.grid_down = component.base.off_grid = True
     run_async(component.charger_control_tick(_now()))
     run_async(component.charger_control_tick(_now()))
     assert component.commands == [("a", "on", 0), ("a", "off", 0)], component.commands
-    component.base.grid_down = False
+    component.base.grid_down = component.base.off_grid = False
     run_async(component.charger_control_tick(_now()))
     assert component.commands[-1] == ("a", "on", 0), component.commands
 

@@ -799,9 +799,9 @@ class GatewayMQTT(ComponentBase):
     def _should_ev_charge_now(self):
         """Return True if the current local time falls inside any planned charge window, and the grid is up.
 
-        With the grid down the car would be charged from the house battery.
+        With the grid down the car would be charged from the house battery. Not in read-only mode, where Predbat changes nothing.
         """
-        if self.base.grid_down:
+        if self.base.off_grid:
             return False
         return in_car_plan_window(self._ev_windows, datetime.datetime.now(self.local_tz))
 

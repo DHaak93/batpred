@@ -7512,6 +7512,7 @@ class TestEvControl:
         gw.base.components = _legacy_harness(gw)
         gw.base.set_read_only = False
         gw.base.grid_down = False
+        gw.base.off_grid = False
         gw.published = []
 
         async def fake_publish_raw(topic, payload, **kwargs):
@@ -7608,12 +7609,12 @@ class TestEvControl:
         self._apply(gw)
         assert self._actions(gw) == [], self._actions(gw)
 
-        gw.base.grid_down = True
+        gw.base.grid_down = gw.base.off_grid = True
         self._apply(gw)
         stopped = self._actions(gw)
         assert len(stopped) == 1 and "stop" in stopped[0].lower(), stopped
 
-        gw.base.grid_down = False
+        gw.base.grid_down = gw.base.off_grid = False
         self._set_charger(gw, session_active=False, status="Preparing")
         self._apply(gw)
         assert "start" in self._actions(gw)[-1].lower(), self._actions(gw)
